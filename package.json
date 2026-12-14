@@ -12,6 +12,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "canvas-confetti": "^1.9.3",
     "framer-motion": "^12.4.7",
     "localforage": "^1.10.0",
@@ -22,6 +24,7 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@tailwindcss/vite": "^4.0.9",
     "@types/canvas-confetti": "^1.9.0",
     "@types/papaparse": "^5.3.15",

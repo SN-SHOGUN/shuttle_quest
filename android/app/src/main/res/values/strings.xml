@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ShuttleQuest</string>
+    <string name="title_activity_main">ShuttleQuest</string>
+    <string name="package_name">com.shuttlequest.app</string>
+    <string name="custom_url_scheme">com.shuttlequest.app</string>
+</resources>

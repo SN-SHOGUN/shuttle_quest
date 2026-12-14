@@ -47,6 +47,10 @@ npm run preview
 - `vite.config.ts` uses `base: './'`, so the `dist/` folder works on any subpath (`https://<user>.github.io/<repo>/`).
 - Build with `npm run build` and publish `dist/` to your `gh-pages` branch (or via GitHub Actions).
 
+### Android APK (Capacitor + GitHub Actions)
+- Pushing to `main` or `master` automatically triggers [build-apk.yml](file:///d:/FITNESS%20APP/.github/workflows/build-apk.yml), which builds `ShuttleQuest-debug-apk` (`app-debug.apk`) in GitHub Actions and attaches it as a downloadable workflow artifact.
+- To build locally instead, install JDK 17 + Android Studio, then run `npm run build && npx cap sync android && npx cap open android`.
+
 ## Economy Tuning
 
 All coin rewards, streak multipliers, boss bonuses, shop prices, cooldowns, and badminton ranks live in [`src/config/economy.ts`](src/config/economy.ts).
