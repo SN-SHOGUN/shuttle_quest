@@ -39,8 +39,8 @@ function parseDateString(raw: string, index: number, baseStartDate: string): str
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
     return trimmed;
   }
-  // Try parsing human dates like "Mon 14 Dec 2026" or "12/14/2026"
-  if (trimmed && !/^(day\s*)?\d+$/i.test(trimmed)) {
+  // Only parse explicit full dates with a 4-digit year; otherwise anchor sequentially from baseStartDate
+  if (trimmed && /\d{4}/.test(trimmed) && !/^(day\s*)?\d+$/i.test(trimmed)) {
     const parsed = new Date(trimmed);
     if (!Number.isNaN(parsed.getTime())) {
       const y = parsed.getUTCFullYear();
@@ -123,7 +123,7 @@ export function parseWhatToDo(text: string): {
     };
   }
 
-  let effortCue = '';
+  const cueLines: string[] = [];
   const exercises: ParsedExercise[] = [];
   let targets: DayTargets = {
     steps: '8–10k',
@@ -132,7 +132,7 @@ export function parseWhatToDo(text: string): {
     waterL: ECONOMY_CONFIG.defaultWaterL,
   };
 
-  lines.forEach((line, idx) => {
+  lines.forEach((line) => {
     const isNumbered = /^\d+[\.\)]\s+/.test(line);
     const isTargetLine =
       /kcal/i.test(line) || (/steps/i.test(line) && line.includes('|'));
@@ -141,14 +141,12 @@ export function parseWhatToDo(text: string): {
       targets = parseTargetsLine(line);
     } else if (isNumbered) {
       exercises.push(parseExerciseLine(line));
-    } else if (idx === 0 && !effortCue) {
-      effortCue = line;
-    } else if (!effortCue) {
-      effortCue = line;
+    } else {
+      cueLines.push(line);
     }
   });
 
-  return { effortCue, exercises, targets };
+  return { effortCue: cueLines.join(' '), exercises, targets };
 }
 
 export function rowsToDays(
@@ -189,24 +187,42 @@ export function rowsToDays(
     const { effortCue, exercises, targets } = parseWhatToDo(whatToDo);
 
     const dayOfWeek = new Date(`${date}T00:00:00Z`).getUTCDay(); // 0 = Sunday
-    const isMeasureDay = /measure/i.test(notes) || /measure/i.test(session);
-    const isWeeklyCheckDay = dayOfWeek === 0 || /weekly\s*check/i.test(notes);
-    const isFinalRetest = index === nonEmptyRows.length - 1 || /retest/i.test(session) || /retest/i.test(notes);
+    const isMeasureDay =
+      /measure|waist,\s*hips|body scan/i.test(notes) ||
+      /measure/i.test(session) ||
+      /waist,\s*hips|measure day|body scan/i.test(whatToDo);
+    const isWeeklyCheckDay =
+      dayOfWeek === 0 || /weekly\s*check/i.test(notes) || /weekly\s*check/i.test(whatToDo);
+    const isFinalRetest =
+      index === nonEmptyRows.length - 1 || /retest/i.test(session) || /retest/i.test(notes);
 
     const quests: Quest[] = [];
 
-    exercises.forEach((ex, exIdx) => {
+    if (exercises.length > 0) {
+      exercises.forEach((ex, exIdx) => {
+        quests.push({
+          id: `${date}-ex-${exIdx + 1}`,
+          date,
+          type: 'exercise',
+          label: ex.label,
+          detail: effortCue ? `${ex.setsReps} • ${effortCue}` : ex.setsReps,
+          setsReps: ex.setsReps,
+          coins: ECONOMY_CONFIG.exerciseCoins,
+          done: doneAll,
+        });
+      });
+    } else if (/cardio|retest/i.test(session)) {
       quests.push({
-        id: `${date}-ex-${exIdx + 1}`,
+        id: `${date}-ex-1`,
         date,
         type: 'exercise',
-        label: ex.label,
-        detail: effortCue ? `${ex.setsReps} • ${effortCue}` : ex.setsReps,
-        setsReps: ex.setsReps,
+        label: session,
+        detail: effortCue || 'Complete today’s session',
+        setsReps: 'Session',
         coins: ECONOMY_CONFIG.exerciseCoins,
         done: doneAll,
       });
-    });
+    }
 
     quests.push({
       id: `${date}-steps`,
