@@ -1,0 +1,8 @@
+{
+  "appId": "com.shuttlequest.app",
+  "appName": "ShuttleQuest",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
